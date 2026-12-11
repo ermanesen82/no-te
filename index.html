@@ -136,9 +136,9 @@ mark{background:light-dark(#fff1a8,#5a4d12);color:inherit;border-radius:3px}
    <li>Alttan bir sekme seç, bir satıra dokun, notun içine gir. Notların içinde başka notlar olabilir.</li>
    <li>Alttaki sekmeler senin: bir sekmeye uzun basınca adını değiştirme, kaydırma, silme ve yeni sekme ekleme seçenekleri çıkar (en fazla 8, hepsi tek sırada).</li>
    <li>Market gibi listelerde maddelerin yanında kendiliğinden onay kutusu çıkar.</li>
-   <li>Ev sekmesindeki <b>Aralık harcamaları</b> notu tutarları toplar ve tek dokunuşla Excel dosyası olarak indirilir.</li>
+   <li>Başlığında “harcama” geçen bir not aç (ör. Aralık harcamaları), içine “Market 450” gibi satırlar yaz: tutarları toplar ve Excel dosyası olarak indirir.</li>
   </ol>
-  <small>Demo örnek notlarla açılır. Yazdıkların yalnızca bu tarayıcıda kalır.</small>
+  <small>Yazdıkların yalnızca bu cihazda, bu tarayıcıda kalır.</small>
  </div>
  <div class="phone">
   <div class="sbar" aria-hidden="true"><span id="clk"></span><i></i></div>
@@ -153,7 +153,7 @@ mark{background:light-dark(#fff1a8,#5a4d12);color:inherit;border-radius:3px}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='uyarlanabilir-not-demo-v3';
+const KEY='uyarlanabilir-not-defteri-v4';
 const low=s=>String(s).toLocaleLowerCase('tr');
 const KINDS={
  mt:{ad:'Toplantı',re:/toplant|görüşme/,esik:3,tag:'Toplantı notu',
@@ -173,28 +173,7 @@ const AMT=/[:\-–]?\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?\s*(tl|₺|lek|eu
 const amt=t=>{const m=String(t).match(AMT);if(!m)return null;return {v:+(m[1].replace(/\./g,''))+(m[2]?+('0.'+m[2]):0),lab:t.slice(0,m.index).replace(/[:\-–\s]+$/,'').trim()||'Harcama'}};
 const money=v=>{const f=v%1?2:0;return v.toLocaleString('tr-TR',{minimumFractionDigits:f,maximumFractionDigits:f})};
 function seed(){
- const n=[];let i=0;
- let tab='is';
- const add=(title,parent,ago,extra={})=>{const id='s'+(++i);n.push({id,parent,tab:parent?null:tab,title,body:'',ts:now-ago*D,opens:0,done:false,...extra});return id};
- const a=add('Pazartesi ekip toplantısı',null,6,{body:'Yeni dönemin işleri konuşuldu.'});
- add('Katılımcılar',a,6,{body:'Ayşe, Mehmet, Selin'});
- const k=add('Kararlar',a,6);add('Raporlar artık Perşembe gönderilecek',k,6);add('Yeni müşteri için ayrı dosya açılacak',k,6);
- const y=add('Yapılacaklar',a,6);add('Ayşe: sunumu güncelle',y,6);add('Mehmet: bütçe tablosu',y,6);
- tab='kisi';add('Fikir: hafta sonu bisiklet rotaları',null,5);
- tab='tatil';
- const t=add('Tatil planı',null,4,{opens:4,body:'Mart sonu, 4 gün.'});
- const u=add('Ulaşım',t,4);add('Uçak saatlerine bak',u,4);add('Havalimanı servisi var mı?',u,4);
- add('Konaklama',t,4);add('Gezilecek yerler',t,4);
- tab='is';add('Müşteri görüşmesi: Atlas',null,3,{body:'Fiyat teklifi istediler, haftaya dönüş yapacağız.'});
- tab='ev';const m=add('Market listesi',null,2,{opens:3});
- add('Süt',m,2,{done:true});add('Ekmek',m,2);add('Domates',m,2);add('Zeytin',m,2,{done:true});
- const hz=add('Aralık harcamaları',null,10);[['Market alışverişi 1.250',10],['Elektrik faturası 870',8],['Benzin 1.500',6],['Kafe 240',4],['Okul servisi 2.000',3],['Eczane 315,50',1]].forEach(([t,a])=>add(t,hz,a));
- add('Faturalar',null,2,{body:'Elektrik ayın 20\'si, internet ayın 5\'i.'});
- tab='kisi';add('Fikir: kitap kulübü kurmak',null,1);
- const o=add('Okunacak kitaplar',null,1);add('Kürk Mantolu Madonna',o,1);add('Saatleri Ayarlama Enstitüsü',o,1);
- tab='cocuk';const r=add('Doktor randevuları',null,3);add('Aşı: 15 Ocak, 10.30',r,3);
- const h=add('Hafta sonu etkinlikleri',null,1);add('Bilim müzesi',h,1);add('Yüzme dersi denemesi',h,1);
- return {notes:n,on:{},no:{},seed:true,tabs:[{id:'ev',ad:'Ev'},{id:'is',ad:'İş'},{id:'tatil',ad:'Tatil'},{id:'cocuk',ad:'Çocuklar'},{id:'kisi',ad:'Kişisel'}]};
+ return {notes:[],on:{},no:{},tabs:[{id:'ev',ad:'Ev'},{id:'is',ad:'İş'},{id:'tatil',ad:'Tatil'},{id:'cocuk',ad:'Çocuklar'},{id:'kisi',ad:'Kişisel'}]};
 }
 let st;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -250,7 +229,7 @@ function render(){
   if(st.on.fk){const f=st.notes.filter(n=>kindOf(n.title)==='fk');if(f.length)h+='<div class="shl">Fikirler rafı</div><div class="shelf">'+f.map(n=>'<button class="chip" data-open="'+n.id+'">'+esc(n.title.replace(/^fikir:\s*/i,''))+'</button>').join('')+'</div>'}
   h+='<div class="lines">'+kids(null).filter(n=>n.tab===tab).map(line).join('')+'<input class="nl" id="nl" placeholder="yeni not…" aria-label="Yeni not" autocomplete="off"></div>';
     if(!st.tabEdited)h+='<p class="hint">Alttaki sekmeler senin: bir sekmeye uzun bas, adını değiştir, kaydır, sil ya da yeni sekme ekle (en fazla 8).</p>';
-  h+='<p class="demo">Örnek notlarla açılan demo.</p>';
+  if(!kids(null).some(n=>n.tab===tab))h+='<p class="hint">Bu sekme boş. Yukarıdaki satıra ilk notunu yaz ve Enter’a bas.</p>';
  } else if(view==='book'){
   const n=byId(cur),k=kindOf(n.title),par=byId(n.parent);
   h+='<input class="tin" id="tin" value="'+esc(n.title)+'" aria-label="Not başlığı">';
@@ -294,7 +273,7 @@ function bind(){
  const sin=$('sin');if(sin){sin.oninput=()=>{q=sin.value;const s=sin.selectionStart;render();const n=$('sin');n.focus();n.setSelectionRange(s,s)}}
  const xl=$('xl');if(xl)xl.onclick=exportXl;
  const cp=$('cp');if(cp)cp.onclick=async()=>{const t=table().map(r=>r.map(c=>c instanceof Date?c.toLocaleDateString('tr-TR'):typeof c==='number'?String(c).replace('.',','):c).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Kopyalandı. Excel’de bir hücreye yapıştır.')}catch(e){toast('Kopyalanamadı')}};
- const r=$('reset');if(r)r.onclick=()=>{st=seed();save();view='book';cur=null;render();toast('Demo baştan başladı')};
+ const r=$('reset');if(r)r.onclick=()=>{st=seed();save();view='book';cur=null;render();toast('Defter sıfırlandı')};
 }
 let dl=null;
 try{window.claude&&claude.use('downloads').then(d=>{dl=d;const b=$('xl');if(b&&dl)b.hidden=false})}catch(e){}
