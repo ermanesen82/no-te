@@ -228,8 +228,7 @@ function render(){
   pending().forEach(k=>h+=sticky(k));
   if(st.on.fk){const f=st.notes.filter(n=>kindOf(n.title)==='fk');if(f.length)h+='<div class="shl">Fikirler rafı</div><div class="shelf">'+f.map(n=>'<button class="chip" data-open="'+n.id+'">'+esc(n.title.replace(/^fikir:\s*/i,''))+'</button>').join('')+'</div>'}
   h+='<div class="lines">'+kids(null).filter(n=>n.tab===tab).map(line).join('')+'<input class="nl" id="nl" placeholder="yeni not…" aria-label="Yeni not" autocomplete="off"></div>';
-    if(!st.tabEdited)h+='<p class="hint">Alttaki sekmeler senin: bir sekmeye uzun bas, adını değiştir, kaydır, sil ya da yeni sekme ekle (en fazla 8).</p>';
-  if(!kids(null).some(n=>n.tab===tab))h+='<p class="hint">Bu sekme boş. Yukarıdaki satıra ilk notunu yaz ve Enter’a bas.</p>';
+  
  } else if(view==='book'){
   const n=byId(cur),k=kindOf(n.title),par=byId(n.parent);
   h+='<input class="tin" id="tin" value="'+esc(n.title)+'" aria-label="Not başlığı">';
@@ -237,8 +236,7 @@ function render(){
   h+='<textarea class="body" id="body" placeholder="buraya yaz…" aria-label="Not metni">'+esc(n.body)+'</textarea>';
   h+='<div class="lab">'+(k==='al'?'Maddeler':k==='hr'?'Harcamalar':'İçindeki notlar')+'</div><div class="lines">'+kids(n.id).map(line).join('')+'<input class="nl" id="nl" placeholder="'+(k==='al'?'madde ekle…':k==='hr'?'harcama ekle… (ör. Market 450)':'alt not ekle…')+'" aria-label="Alt not ekle" autocomplete="off"></div>';
   if(k==='hr'){const rows=kids(n.id).map(x=>amt(x.title)).filter(Boolean),tot=rows.reduce((a,b)=>a+b.v,0);
-   h+='<div class="tot"><span>Toplam · '+rows.length+' kalem</span><b>'+money(tot)+'</b></div><div class="xr"><button class="btn" id="xl"'+(dl?'':' hidden')+'>Excel’e aktar</button><button class="btn g" id="cp">Tabloyu kopyala</button></div><p class="hint" id="xm">Satırı “açıklama tutar” diye yaz, tutarı kendisi ayırır. Excel dosyasında tarih, açıklama, tutar ve toplam olur.</p>'}
-  if(par&&kindOf(par.title)==='mt'&&!kids(n.id).length)h+='<p class="hint">Bu bölüme satır satır yazabilirsin.</p>';
+   h+='<div class="tot"><span>Toplam · '+rows.length+' kalem</span><b>'+money(tot)+'</b></div><div class="xr"><button class="btn" id="xl"'+(dl?'':' hidden')+'>Excel’e aktar</button><button class="btn g" id="cp">Tabloyu kopyala</button></div><p class="hint" id="xm"></p>'}
  } else if(view==='search'){
   h+='<input class="sin" id="sin" type="search" placeholder="Kelime, kişi, konu…" value="'+esc(q)+'" aria-label="Ara">';
   const w=low(q.trim());
