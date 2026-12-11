@@ -1,0 +1,9 @@
+Uyarlanabilir Not Defteri - kendi adresinde yayınlama
+
+1) https://app.netlify.com/drop adresine git, ücretsiz hesapla giriş yap (Google ile olur).
+2) Bu klasörü (zip'ten çıkardığın "not-defteri" klasörünü) sayfadaki kutuya sürükle-bırak.
+3) Birkaç saniyede https://....netlify.app gibi bir adres verir. Site ayarlarından adı değiştirebilirsin (ör. not-defteri-demo.netlify.app).
+4) Bu adresi WhatsApp'tan paylaş. Açan kişi "Ana ekrana ekle" / "Uygulamayı yükle" ile simgeli kısayol yapabilir.
+
+Güncelleme: yeni dosyaları aynı sitenin "Deploys" sekmesine tekrar sürükle-bırak.
+Notlar her kişinin kendi cihazında saklanır; kimse başkasının notunu göremez.
